@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-calculator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: php-calculator
+  template:
+    metadata:
+      labels:
+        app: php-calculator
+    spec:
+      containers:
+        - name: php-calculator
+          image: image-registry.openshift-image-registry.svc:5000/hasnahatti70-dev/php-calculator:latest
+          ports:
+            - containerPort: 8080
+          imagePullPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: php-calculator
+spec:
+  selector:
+    app: php-calculator
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: php-calculator
+spec:
+  to:
+    kind: Service
+    name: php-calculator
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
